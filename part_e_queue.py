@@ -61,13 +61,23 @@ queue_data["risk_rank"] = queue_data["risk_band"].map(risk_order)
 if queue_data[["urgency_rank", "risk_rank"]].isna().any().any():
     raise ValueError("Unexpected urgency or risk-band value")
 
-urgency_only = queue_data.sort_values(
-    ["urgency_rank", "created_at", "ticket_id"]
-).head(25).copy()
+urgency_only = (
+    queue_data.sort_values(
+        ["urgency_rank", "created_at", "ticket_id"]
+    )
+    .drop_duplicates("subscriber_id")
+    .head(25)
+    .copy()
+)
 
-risk_aware = queue_data.sort_values(
-    ["urgency_rank", "risk_rank", "created_at", "ticket_id"]
-).head(25).copy()
+risk_aware = (
+    queue_data.sort_values(
+        ["urgency_rank", "risk_rank", "created_at", "ticket_id"]
+    )
+    .drop_duplicates("subscriber_id")
+    .head(25)
+    .copy()
+)
 
 priority_queue = risk_aware[
     [

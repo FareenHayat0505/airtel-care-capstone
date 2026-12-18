@@ -315,19 +315,27 @@ results["smote_train_churners"] = int(smote_train_churners)
 with open("outputs/split_and_baseline.json", "w") as file:
     json.dump(results, file, indent=4)
 
-plain_lr = Pipeline([
+
+
+
+weighted_lr = Pipeline([
     ("imputer", SimpleImputer(strategy="median")),
     ("scaler", StandardScaler()),
-    ("model", LogisticRegression(random_state=42, max_iter=1000))
+    ("model", LogisticRegression(
+        random_state=42,
+        max_iter=1000,
+        class_weight="balanced"
+    ))
 ])
 
-plain_lr.fit(X_train, y_train)
+weighted_lr.fit(X_train, y_train)
 
-test_probabilities = plain_lr.predict_proba(X_test)[:, 1]
+test_probabilities = weighted_lr.predict_proba(X_test)[:, 1]
+
 
 threshold_results = []
 
-for threshold in np.arange(0.10, 0.701, 0.05):
+for threshold in np.arange(0.10, 1.001, 0.05):
     predictions = (test_probabilities >= threshold).astype(int)
 
     tn, fp, fn, tp = confusion_matrix(
@@ -388,6 +396,17 @@ with open("outputs/chosen_threshold.json", "w") as file:
 
 print(threshold_df.to_string(index=False))
 print(json.dumps(chosen_threshold, indent=4))
+plain_lr = Pipeline([
+    ("imputer", SimpleImputer(strategy="median")),
+    ("scaler", StandardScaler()),
+    ("model", LogisticRegression(
+        random_state=42,
+        max_iter=1000
+    ))
+])
+
+plain_lr.fit(X_train, y_train)
+
 lr_coefficients = plain_lr.named_steps["model"].coef_[0]
 
 coefficient_df = pd.DataFrame({
@@ -401,7 +420,7 @@ coefficient_df.to_csv(
 )
 
 cv_predictions = cross_val_predict(
-    plain_lr,
+    weighted_lr,
     X,
     y,
     cv=StratifiedKFold(5, shuffle=True, random_state=42),

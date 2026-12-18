@@ -1,4 +1,4 @@
-﻿import os
+import os
 import pandas as pd
 import numpy as np
 
@@ -136,6 +136,93 @@ sampling_df.to_csv(
     "outputs/sampling.csv",
     index=False
 )
+# Repeated sampling experiment: 1,000 draws
+if closed["city"].isna().any():
+    raise ValueError("City column contains missing values.")
+
+sample_size = 400
+number_of_draws = 1000
+
+# Calculate proportional sample allocation for each city
+city_counts = closed["city"].value_counts().sort_index()
+
+raw_allocation = city_counts / len(closed) * sample_size
+allocation = np.floor(raw_allocation).astype(int)
+
+# Distribute remaining places using the largest fractional remainders
+remaining = sample_size - allocation.sum()
+
+remainders = (raw_allocation - allocation).sort_values(
+    ascending=False,
+    kind="stable"
+)
+
+for city in remainders.index[:remaining]:
+    allocation.loc[city] += 1
+
+repeated_results = []
+
+for seed in range(number_of_draws):
+
+    # Simple random sampling
+    srs_sample = closed.sample(
+        n=sample_size,
+        random_state=seed
+    )
+
+    repeated_results.append({
+        **calculate_sampling_metrics(srs_sample, "srs"),
+        "seed": seed
+    })
+
+    # Proportionate stratified sampling
+    stratified_parts = []
+
+    for city_index, (city, group) in enumerate(
+        closed.groupby("city", sort=True)
+    ):
+        city_sample = group.sample(
+            n=int(allocation.loc[city]),
+            random_state=seed + city_index
+        )
+
+        stratified_parts.append(city_sample)
+
+    stratified_sample = pd.concat(stratified_parts)
+
+    repeated_results.append({
+        **calculate_sampling_metrics(
+            stratified_sample,
+            "stratified"
+        ),
+        "seed": seed
+    })
+
+
+# Save individual results for all 1,000 draws
+repeated_df = pd.DataFrame(repeated_results)
+
+repeated_df.to_csv(
+    "outputs/repeated_sampling.csv",
+    index=False
+)
+
+
+# Calculate average errors across all draws
+repeated_summary = repeated_df.groupby("method").agg(
+    average_absolute_mean_error=("mean_error", "mean"),
+    average_city_tvd=("city_tvd", "mean"),
+    number_of_draws=("seed", "count")
+).reset_index()
+
+repeated_summary.to_csv(
+    "outputs/repeated_sampling_summary.csv",
+    index=False
+)
+
+print("\nRepeated sampling results (1,000 draws):")
+print(repeated_summary)
+
 
 
 # Central limit theorem simulation

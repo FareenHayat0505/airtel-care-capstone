@@ -1,0 +1,3 @@
+method,average_absolute_mean_error,average_city_tvd,number_of_draws
+srs,0.6312985160366554,0.04894310710194731,1000
+stratified,0.6078128820160366,0.002491408934707895,1000

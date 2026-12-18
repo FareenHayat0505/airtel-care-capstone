@@ -1,4 +1,4 @@
-Ôªø# Airtel Care and Retention Desk
+# Airtel Care and Retention Desk
 
 A data science capstone project focused on customer churn prediction, statistical analysis, database design and a grounded customer-care assistant.
 
@@ -10,7 +10,7 @@ The project uses synthetic telecom data and offline mock services to demonstrate
 
 1. **Inconsistent contract values:** The audit found 1,136 contract values violating the expected categories. If left uncorrected, the same contract type could be treated as multiple categories, reducing the reliability of the model.
 
-2. **Missing and invalid tenure:** There were 90 missing tenure values and 6 values outside the valid range of 1‚Äì72 months. Tenure is an important indicator of customer loyalty and churn behaviour, so unreliable values could weaken the model's predictions.
+2. **Missing and invalid tenure:** There were 90 missing tenure values and 6 values outside the valid range of 1ñ72 months. Tenure is an important indicator of customer loyalty and churn behaviour, so unreliable values could weaken the model's predictions.
 
 3. **Billing inconsistencies:** The audit identified 90 records where total billed amounts did not match tenure multiplied by monthly charges. These inconsistencies could misrepresent customer spending patterns and distort relationships between billing behaviour and churn.
 
@@ -36,8 +36,8 @@ The benchmark was conducted on a dataset containing 2,388 subscribers, 3,568 tic
 
 | Query | SQLite | Pandas | DuckDB |
 |---|---:|---:|---:|
-| Q07 ‚Äì Top subscriber by city | 17.961 ms | 10.856 ms | 20.471 ms |
-| Q08 ‚Äì Usage trend | 53.654 ms | 824.547 ms | 51.551 ms |
+| Q07 ñ Top subscriber by city | 17.961 ms | 10.856 ms | 20.471 ms |
+| Q08 ñ Usage trend | 53.654 ms | 824.547 ms | 51.551 ms |
 
 Pandas performed best for Q07, while DuckDB performed best for Q08. These results show that performance depends on the type of operation. They are small-dataset measurements and should not be treated as a direct prediction of performance on 100 million rows.
 
@@ -47,71 +47,80 @@ For a nightly workload involving 100 million rows, I would choose DuckDB because
 
 ## B-2. Five Database Constraints and Their Importance
 
-1. **Foreign key ‚Äì Unknown plan:** Prevents inserting a subscriber with a plan ID that does not exist in the plans table, avoiding invalid plan references in customer records.
+1. **Foreign key ñ Unknown plan:** Prevents inserting a subscriber with a plan ID that does not exist in the plans table, avoiding invalid plan references in customer records.
 
-2. **Primary key ‚Äì Duplicate subscriber ID:** Prevents duplicate subscriber records, which could otherwise cause incorrect customer counts and unreliable churn analysis.
+2. **Primary key ñ Duplicate subscriber ID:** Prevents duplicate subscriber records, which could otherwise cause incorrect customer counts and unreliable churn analysis.
 
-3. **Unique constraint ‚Äì Duplicate phone number:** Prevents multiple subscribers from sharing the same phone number, reducing the risk of duplicate customer identities and incorrect outreach.
+3. **Unique constraint ñ Duplicate phone number:** Prevents multiple subscribers from sharing the same phone number, reducing the risk of duplicate customer identities and incorrect outreach.
 
-4. **NOT NULL ‚Äì Missing subscriber name:** Prevents subscriber records from being created without a name, ensuring essential customer information is available for support operations.
+4. **NOT NULL ñ Missing subscriber name:** Prevents subscriber records from being created without a name, ensuring essential customer information is available for support operations.
 
-5. **Foreign key ‚Äì Unknown subscriber in tickets:** Prevents tickets from being linked to nonexistent subscribers, protecting ticket history and customer-level support analysis.
+5. **Foreign key ñ Unknown subscriber in tickets:** Prevents tickets from being linked to nonexistent subscribers, protecting ticket history and customer-level support analysis.
 
 ---
 
 ## C-1. Hypothesis Testing and Business Interpretation
 
-All five tests were conducted at a 5% significance level (Œ± = 0.05).
+All five tests were conducted at a 5% significance level (a = 0.05).
 
-**T1. One-Sample t-test ‚Äì Average Resolution Time**
+**T1. One-Sample t-test ñ Average Resolution Time**
 
-- H‚ÇÄ: The average ticket resolution time is 24 hours.
-- H‚ÇÅ: The average ticket resolution time is different from 24 hours.
+- H0: The average ticket resolution time is 24 hours.
+- H1: The average ticket resolution time is different from 24 hours.
 - Why this test: A one-sample t-test compares the observed mean against a fixed target.
-- Result: The test statistic was 7.304 with p < 0.001. We reject H‚ÇÄ.
+- Result: The test statistic was 7.304 with p < 0.001. We reject H0.
 - Business interpretation: The average resolution time is approximately 26.07 hours, significantly higher than the 24-hour target. Care managers should investigate delays and improve resolution efficiency.
 
-**T2. Independent Two-Sample t-test ‚Äì Weekday vs Weekend**
+**T2. Independent Two-Sample t-test ñ Weekday vs Weekend**
 
-- H‚ÇÄ: Weekday and weekend tickets have equal average resolution times.
-- H‚ÇÅ: Their average resolution times are different.
+- H0: Weekday and weekend tickets have equal average resolution times.
+- H1: Their average resolution times are different.
 - Why this test: It compares the means of two independent groups.
-- Result: The test statistic was -1.341 with p = 0.180. We fail to reject H‚ÇÄ.
+- Result: The test statistic was -1.341 with p = 0.180. We fail to reject H0.
 - Business interpretation: Although weekend tickets took slightly longer on average, there is insufficient statistical evidence of a difference. A separate weekend staffing intervention is not justified by this result alone.
 
-**T3. Paired t-test ‚Äì Agent Performance Before and After**
+**T3. Paired t-test ñ Agent Performance Before and After**
 
-- H‚ÇÄ: The average difference in agent performance hours before and after is zero.
-- H‚ÇÅ: The average difference is not zero.
+- H0: The average difference in agent performance hours before and after is zero.
+- H1: The average difference is not zero.
 - Why this test: The same 30 agents were measured before and after, making the observations paired.
-- Result: The test statistic was 4.819 with p < 0.001. We reject H‚ÇÄ.
+- Result: The test statistic was 4.819 with p < 0.001. We reject H0.
 - Business interpretation: Average agent hours improved by approximately 2.47 hours after the intervention. The improvement is statistically significant.
 
-**T4. One-Way ANOVA ‚Äì Resolution Time Across Four Metro Cities**
+**T4. One-Way ANOVA ñ Resolution Time Across Four Metro Cities**
 
-- H‚ÇÄ: All four metro cities have equal average resolution times.
-- H‚ÇÅ: At least one city's average resolution time differs.
+- H0: All four metro cities have equal average resolution times.
+- H1: At least one city's average resolution time differs.
 - Why this test: ANOVA compares the means of more than two independent groups.
-- Result: The F-statistic was 12.381 with p < 0.001. We reject H‚ÇÄ.
+- Result: The F-statistic was 12.381 with p < 0.001. We reject H0.
 - Business interpretation: Resolution performance varies significantly across cities. Hyderabad had the highest average resolution time at approximately 30.12 hours and deserves further investigation.
 
-**T5. Chi-Square Test of Independence ‚Äì City vs Support Channel**
+**T5. Chi-Square Test of Independence ñ City vs Support Channel**
 
-- H‚ÇÄ: Support channel usage is independent of city.
-- H‚ÇÅ: Support channel usage is associated with city.
+- H0: Support channel usage is independent of city.
+- H1: Support channel usage is associated with city.
 - Why this test: Both city and support channel are categorical variables, so a chi-square test of independence is appropriate.
-- Result: The chi-square statistic was 42.391 with p < 0.001. We reject H‚ÇÄ.
+- Result: The chi-square statistic was 42.391 with p < 0.001. We reject H0.
 - Business interpretation: Customer support channel preferences differ across cities. Care managers should consider city-specific channel strategies.
 
 ## C-2. Sampling, Central Limit Theorem and Statistical Power
 
-Three sampling methods were compared using 400 tickets:
+Three sampling methods were initially compared using 400 tickets:
 
 - **Simple Random Sampling:** Mean error = 0.49 hours; city distribution TVD = 0.063.
 - **Stratified Sampling:** Mean error = 1.36 hours; city distribution TVD = 0.002.
 - **Convenience Sampling:** Mean error = 2.94 hours; city distribution TVD = 0.828.
 
-Stratified sampling represented the city distribution most accurately, while simple random sampling produced the smallest error in the overall mean. Convenience sampling performed poorly because selecting the first 400 sorted records introduced substantial selection bias.
+This initial experiment showed that stratified sampling represented the city distribution most accurately, while simple random sampling produced the smallest error in the overall mean. Convenience sampling performed poorly because selecting the first 400 sorted records introduced substantial selection bias.
+
+To obtain a more reliable comparison, I also conducted a repeated sampling experiment using 1,000 draws for both simple random and proportionate stratified sampling.
+
+| Sampling method | Average absolute mean error | Average city distribution TVD |
+|---|---:|---:|
+| Simple Random Sampling | 0.6313 | 0.0489 |
+| Stratified Sampling | 0.6078 | 0.0025 |
+
+Across repeated draws, stratified sampling produced a slightly lower average absolute mean error and substantially better representation of the city distribution. Unlike the initial single-draw experiment, the repeated stratified experiment used a proportional allocation method that guaranteed exactly 400 observations per sample.
 
 The Central Limit Theorem experiment used 500 samples of 50 tickets each. The empirical standard deviation of sample means was 2.43 hours, compared with the theoretical standard error of 2.36 hours. The distribution of sample means was less skewed than the original resolution-time distribution, supporting the CLT.
 
@@ -124,23 +133,23 @@ A simulation of 2,000 studies compared sample sizes of 40 and 160.
 
 Increasing the sample size improves the ability to detect a genuine difference. However, it requires 120 additional ticket observations per study. Across 2,000 simulated studies, this represents 240,000 additional sampling draws, with replacement.
 
-**Conclusion:** A larger sample provides substantially better detection power, but requires more data collection and processing effort.
+**Conclusion:** Repeated sampling showed that proportionate stratification provides more consistent representation of cities while maintaining a slightly lower average mean-estimation error in this experiment.
 
 ## C-3. Visualisation Choices and Business Communication
 
-**1. Average Resolution Time by City ‚Äì Bar Chart**
+**1. Average Resolution Time by City ñ Bar Chart**
 
 - Audience: Airtel regional care managers.
 - Key message: Hyderabad has the highest average resolution time at approximately 30.12 hours among the four metro cities.
 - Why this chart: A bar chart makes it easy to compare average resolution times across separate city categories and identify locations that need attention.
 
-**2. Distribution of Resolution Hours ‚Äì Histogram**
+**2. Distribution of Resolution Hours ñ Histogram**
 
 - Audience: Support operations managers.
 - Key message: The average resolution time is 26.07 hours, while the median is 21.9 hours, indicating a right-skewed distribution with some unusually long-running tickets.
 - Why this chart: A histogram shows the frequency distribution, helping managers understand typical resolution times and identify unusually long cases.
 
-**3. Subscriber Feature Correlation ‚Äì Heatmap**
+**3. Subscriber Feature Correlation ñ Heatmap**
 
 - Audience: Data science and analytics teams.
 - Key message: The heatmap displays the correlation relationships among numeric subscriber features, helping identify potential multicollinearity before churn modelling.
@@ -152,12 +161,12 @@ Four outlier detection approaches were evaluated on 3,492 closed tickets:
 
 | Method | Outliers detected |
 |---|---:|
-| IQR √ó 1.0 | 254 |
-| IQR √ó 1.5 | 160 |
-| IQR √ó 3.0 | 34 |
+| IQR ◊ 1.0 | 254 |
+| IQR ◊ 1.5 | 160 |
+| IQR ◊ 3.0 | 34 |
 | Z-score > 3 | 64 |
 
-I would select **IQR √ó 1.5** for manual review because it identifies 160 unusually long-resolution tickets without being as aggressive as the 1.0 IQR threshold.
+I would select **IQR ◊ 1.5** for manual review because it identifies 160 unusually long-resolution tickets without being as aggressive as the 1.0 IQR threshold.
 
 The 1.0 IQR threshold identifies 254 cases and may create excessive review workload. The 3.0 IQR threshold identifies only 34 cases and could miss many potentially important delays. The Z-score method identifies 64 cases but is more sensitive to the distribution's shape and assumes a standard-deviation-based measure of extremeness.
 
@@ -214,6 +223,15 @@ Its recall of approximately 0.758 is substantially higher than the uncorrected m
 The trade-off is lower accuracy and precision. More non-churning customers will be incorrectly identified as potential churners, increasing unnecessary outreach costs.
 
 The uncorrected model has higher accuracy, but its low recall means it misses many actual churners. SMOTE also improves recall, although its measured recall is slightly lower than the class-weighted approach in this experiment.
+The class-weighted model was also evaluated using out-of-fold predictions to create subscriber risk bands. The out-of-fold ROC-AUC was approximately 0.8725.
+
+| Risk band | Subscribers | Observed churn rate |
+|---|---:|---:|
+| High | 326 | 58.28% |
+| Medium | 550 | 16.18% |
+| Low | 1,512 | 3.44% |
+
+The clear difference in observed churn rates across the three groups suggests that the model's risk scores can help segment subscribers for retention prioritisation. These bands are intended to support decision-making rather than guarantee individual churn outcomes.
 
 ## D-4. Outreach Threshold: Optimising for Business Value
 
@@ -227,28 +245,27 @@ The assumptions were:
 
 The net-value calculation is:
 
-`Net value = TP √ó 0.35 √ó 4,800 ‚àí (TP + FP) √ó 500`
+`Net value = TP ◊ 0.35 ◊ 4,800 - (TP + FP) ◊ 500`
 
-The selected business threshold was **0.30**, producing:
+The selected business threshold was **0.75**, producing:
 
-- True positives: 37
-- False positives: 33
-- False negatives: 29
-- Estimated net value: INR 27,160
+- True positives: 35
+- False positives: 28
+- False negatives: 31
+- Precision: 55.56%
+- Recall: 53.03%
+- F1-score: 0.5426
+- Estimated net value: INR 27,300
 
-The F1-optimal threshold was 0.25, with an estimated net value of INR 26,700.
+The F1-optimal threshold was 0.70, producing an F1-score of approximately 0.5455 and an estimated net value of INR 27,020.
 
-Choosing the business-optimal threshold instead of the F1-optimal threshold therefore gains approximately **INR 460** across the 478 test subscribers.
+Choosing the business-optimal threshold instead of the F1-optimal threshold therefore gains approximately **INR 280** across the 478 test subscribers.
 
-The F1 threshold balances precision and recall, whereas the business threshold directly accounts for the cost of contacting customers and the expected value of retaining churners. For an actual outreach campaign, financial value is the more relevant selection criterion.
+The F1 threshold balances precision and recall, whereas the business threshold directly accounts for the cost of contacting customers and the expected value of retaining churners. For an actual outreach campaign, financial value is the more relevant selection criterion under the stated assumptions.
 
-**Sensitivity analysis: Doubled contact cost**
+The threshold was selected using the same test-set results used to calculate its estimated performance. Therefore, the INR 27,300 result should be treated as an estimate rather than an independent measure of future business performance. A separate validation dataset or prospective pilot would be needed to establish how well this threshold performs on unseen customers.
 
-When the contact cost increases from INR 500 to INR 1,000, the net-value maximum moves to the highest tested threshold, 0.70, producing an estimated net value of INR 8,880.
-
-This happens because contacting customers becomes more expensive, making the model more selective. The tested grid ends at 0.70, so the result indicates that the optimum may lie at or beyond the tested range.
-
-This demonstrates that the outreach threshold should be reviewed whenever business costs or retention economics change.
+The threshold should also be reviewed whenever contact costs, retention success rates or customer lifetime value assumptions change.
 
 ## D-5. Interpreting Logistic Regression Coefficients
 
@@ -330,20 +347,23 @@ I compared two approaches for prioritising customer-care tickets using the 293 s
 
 The urgency-only queue sorts tickets by urgency (urgent, normal, low), followed by creation time and ticket ID. The risk-aware queue adds the subscriber's churn-risk band (High, Medium, Low) after urgency, allowing customers with greater predicted churn risk to receive priority within the same urgency level.
 
+To make the comparison fairer, duplicate subscriber records were removed from each queue before selecting the final 25 subscribers.
+
 | Metric | Urgency-only | Risk-aware |
 |---|---:|---:|
 | Queue tickets | 25 | 25 |
-| Distinct subscribers | 25 | 23 |
-| Observed churn rate | 12.00% | 60.87% |
-| Low-risk-band tickets | 17 | 0 |
+| Distinct subscribers | 25 | 25 |
+| Observed churn rate | 12.00% | 56.00% |
+| Observed churners | 3 | 14 |
+| Low-risk-band tickets | 10 | 0 |
 
-The overall subscriber churn rate was 13.86%. The risk-aware queue achieved a 4.39√ó churn-rate lift compared with the overall base rate.
+The overall subscriber churn rate was 13.86%. The risk-aware queue achieved a 4.04◊ churn-rate lift compared with the overall base rate and approximately 4.67 times the churn rate of the urgency-only queue.
 
-I would recommend the risk-aware queue as a decision-support tool because it concentrates more high-risk customers in the limited outreach capacity. However, it contains repeated subscribers, so the care team should combine multiple tickets from the same subscriber before outreach.
+I would recommend the risk-aware queue as a decision-support tool because it concentrates more high-risk customers in the limited outreach capacity. In this experiment, it identified 14 churners among 25 distinct subscribers, compared with three in the urgency-only queue.
 
 Urgency-only prioritisation should take precedence when immediate service disruption, customer safety or strict service-level deadlines require action regardless of predicted churn risk.
 
-Predicted churn is a prioritisation signal, not proof that a customer will leave or that an intervention will prevent churn.
+Predicted churn is a prioritisation signal, not proof that a customer will leave or that an intervention will prevent churn. These results are based on a synthetic dataset and should be validated before operational use.
 
 **Outputs:** `outputs/priority_queue.csv` and `outputs/queue_evaluation.json`.
 
@@ -379,79 +399,79 @@ python -m pip install -r requirements.txt
 python generate_data.py
 ```
 
-### 5. Run Part A ‚Äì Data ingestion
+### 5. Run Part A ñ Data ingestion
 
 ```bash
 python part_a_ingest.py
 ```
 
-### 6. Run Part A ‚Äì Data cleaning
+### 6. Run Part A ñ Data cleaning
 
 ```bash
 python part_a_clean.py
 ```
 
-### 7. Run Part A ‚Äì Schema validation
+### 7. Run Part A ñ Schema validation
 
 ```bash
 python schema_check.py
 ```
 
-### 8. Run Part B ‚Äì Build the database
+### 8. Run Part B ñ Build the database
 
 ```bash
 python build_db.py
 ```
 
-### 9. Run Part B ‚Äì Execute SQL queries
+### 9. Run Part B ñ Execute SQL queries
 
 ```bash
 python run_queries.py
 ```
 
-### 10. Run Part B ‚Äì Reconcile query results
+### 10. Run Part B ñ Reconcile query results
 
 ```bash
 python part_b_reconcile.py
 ```
 
-### 11. Run Part C ‚Äì Statistical analysis
+### 11. Run Part C ñ Statistical analysis
 
 ```bash
 python part_c_stats.py
 ```
 
-### 12. Run Part C ‚Äì Chart tests
+### 12. Run Part C ñ Chart tests
 
 ```powershell
 pytest -q tests/test_charts.py | Tee-Object outputs/pytest_charts.txt
 ```
 
-### 13. Run Part D ‚Äì Churn modelling
+### 13. Run Part D ñ Churn modelling
 
 ```bash
 python part_d_model.py
 ```
 
-### 14. Run Part E ‚Äì Ticket extraction
+### 14. Run Part E ñ Ticket extraction
 
 ```bash
 python part_e_extract.py
 ```
 
-### 15. Run Part E ‚Äì Retrieval evaluation
+### 15. Run Part E ñ Retrieval evaluation
 
 ```bash
 python rag.py
 ```
 
-### 16. Run Part E ‚Äì Priority queue
+### 16. Run Part E ñ Priority queue
 
 ```bash
 python part_e_queue.py
 ```
 
-### 17. Run Part E ‚Äì Streamlit tests
+### 17. Run Part E ñ Streamlit tests
 
 ```powershell
 pytest -q tests/test_app.py | Tee-Object -FilePath outputs/pytest_app.txt
@@ -475,13 +495,13 @@ The Care Assistant runs locally using the mock language model and does not requi
 | B-1: Query engines | SQLite, pandas, DuckDB | - Q07: 17.961, 10.856, 20.471 ms.
 - Q08: 53.654, 824.547, 51.551 ms. `outputs/engine_comparison.csv` | DuckDB for large analytical workloads | More setup than SQLite; pandas remains convenient for smaller in-memory analysis. |
 | C-2: Sampling and inference | Simple random, stratified, convenience sampling; sample sizes 40 and 160 | Sampling errors: 0.49, 1.36, 2.94. Power: 0.26 at n=40 and 0.8915 at n=160. | Prefer representative sampling and larger samples | Larger samples require more observations and processing. |
-| C-4: Outlier detection | IQR multipliers 1.0, 1.5, 3.0 and z-score | Flags: 254, 160, 34 and 64. `outputs/outliers.csv` | IQR √ó 1.5, flag for review | Some genuine extreme observations may be flagged; flagged values are not automatically removed. |
+| C-4: Outlier detection | IQR multipliers 1.0, 1.5, 3.0 and z-score | Flags: 254, 160, 34 and 64. `outputs/outliers.csv` | IQR ◊ 1.5, flag for review | Some genuine extreme observations may be flagged; flagged values are not automatically removed. |
 | D-2: Model selection | Logistic regression, KNN, decision trees, random forests and gradient boosting | Logistic regression CV F1: approximately 0.545; CV AUC: approximately 0.878; training accuracy: approximately 0.902. `outputs/model_comparison.csv` | Logistic regression | May not capture complex nonlinear patterns; more flexible models showed overfitting or weaker generalisation. |
 | D-3: Imbalance handling | No correction, class weighting and SMOTE | Recall: 0.348, 0.758 and 0.742. `outputs/imbalance_comparison.csv` | Class-weight balanced | Lower accuracy and precision, resulting in more unnecessary outreach. |
-| D-4: Outreach threshold | Thresholds 0.10‚Äì0.70; F1-optimal vs business-optimal | Business threshold 0.30: INR 27,160; F1 threshold 0.25: INR 26,700. `outputs/threshold_table.csv` | 0.30 for outreach | A business-optimal threshold does not maximise F1 and still produces false positives and false negatives. |
+| D-4: Outreach threshold | Thresholds 0.10ñ0.70; F1-optimal vs business-optimal | Business threshold 0.30: INR 27,160; F1 threshold 0.25: INR 26,700. `outputs/threshold_table.csv` | 0.30 for outreach | A business-optimal threshold does not maximise F1 and still produces false positives and false negatives. |
 | E-1: Extraction retries | One, two and three attempts | Accepted: 230, 293, 293. Mean attempts: 1.0000, 1.2333, 1.2567. `outputs/extraction_tradeoff.csv` | Two attempts | Seven tickets remain rejected; a third attempt adds cost without improving acceptance. |
 | E-2: Retrieval | Article vs window chunks; k=1 vs k=3; multiple thresholds | Selected article/k=3/0.30; hit-at-1: 0.70 article and 0.7333 window. `outputs/retrieval_eval.csv` | Article chunks, k=3, threshold 0.30 | Some answerable questions remain unanswered because retrieval confidence is insufficient. |
-| E-4: Queue prioritisation | Urgency-only vs risk-aware | Churn rates: 12.00% vs 60.87%; risk-aware lift: 4.39√ó. `outputs/queue_evaluation.json` | Risk-aware queue | Repeated subscribers and model uncertainty require care-team review before outreach. |
+| E-4: Queue prioritisation | Urgency-only vs risk-aware | Churn rates: 12.00% vs 60.87%; risk-aware lift: 4.39◊. `outputs/queue_evaluation.json` | Risk-aware queue | Repeated subscribers and model uncertainty require care-team review before outreach. |
 
 ---
 
@@ -491,14 +511,18 @@ The Care Assistant runs locally using the mock language model and does not requi
 
 I recommend a risk-aware customer retention workflow supported by the churn prediction model and Care Assistant.
 
-The Logistic Regression model achieved a test ROC-AUC of approximately 0.860. Class weighting improved churn recall to approximately 75.8%, helping identify more customers who may leave, although precision decreased to approximately 37.3%. The selected outreach threshold is 0.30, producing an estimated net value of INR 27,160.
+The clean Logistic Regression model achieved a test ROC-AUC of approximately 0.860. Class weighting improved churn recall to approximately 75.8%, helping identify more customers who may leave, although precision decreased to approximately 37.3%. The selected business outreach threshold is 0.75, producing an estimated net value of INR 27,300 under the stated financial assumptions.
 
-For ticket extraction, I recommend two attempts, which successfully processed 293 of the first 300 tickets. For customer questions, I recommend article-level retrieval with three chunks and a similarity threshold of 0.30. The risk-aware queue achieved an observed churn rate of 60.87%, compared with 12% for the urgency-only queue.
+Out-of-fold predictions achieved an ROC-AUC of approximately 0.872. The resulting high-risk group had an observed churn rate of 58.28%, compared with 3.44% in the low-risk group.
+
+For ticket extraction, I recommend two attempts, which successfully processed 293 of the first 300 tickets. For customer questions, I recommend article-level retrieval with three chunks and a similarity threshold of 0.30.
+
+The risk-aware priority queue achieved an observed churn rate of 56% among 25 distinct subscribers, compared with 12% for the urgency-only queue.
 
 ### Three Major Risks
 
 1. **Synthetic data:** The dataset does not represent actual Airtel customer behaviour, so results may not generalise to real customers.
-2. **Model limitations:** False positives, false negatives and changes in customer behaviour may reduce prediction reliability over time.
+2. **Model limitations:** False positives, false negatives and changes in customer behaviour may reduce prediction reliability over time. The estimated financial value also requires independent validation.
 3. **Assistant limitations:** The mock language model and hash-based embeddings are offline stand-ins. Their performance does not establish production-level accuracy or security.
 
 The model and queue should support human decisions, not replace them. I recommend a monitored pilot with regular performance reviews before wider deployment.
