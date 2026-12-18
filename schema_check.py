@@ -41,7 +41,7 @@
     }
 }
 def is_missing(value):
-    return str(value).strip() in ["", "NA", "null", "None"]
+    return str(value).strip().lower() in ["", "na", "null", "none"]
 def safe_int(value):
     try:
         return int(value)

@@ -12,7 +12,7 @@ df = pd.read_csv(
 print(df.shape)
 print(df.head())
 def is_missing(value):
-    return str(value).strip() in ["", "NA", "null", "None"]
+    return str(value).strip().lower() in ["", "na", "null", "none"]
 audit = []
 
 audit.append({
